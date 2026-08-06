@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สวัสดีตามวัน - Interactive Cyberpunk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glow-color: #ffffff;
+            --bg-dark: #090a0f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px; /* เพิ่มความลึก 3D */
+            position: relative;
+        }
+
+        /* --- เอฟเฟกต์แสงพื้นหลัง --- */
+        .ambient-light {
+            position: absolute;
+            width: 40vw;
+            height: 40vw;
+            background: var(--glow-color);
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            animation: float 10s infinite alternate ease-in-out;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .light-1 { top: -10%; left: -10%; }
+        .light-2 { bottom: -10%; right: -10%; animation-delay: -5s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.2); }
+        }
+
+        /* --- กล่องข้อความแบบ 3D Glassmorphism --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 3rem;
+            text-align: center;
+            z-index: 10;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 40px rgba(var(--glow-color-rgb), 0.3);
+            max-width: 500px;
+            width: 90%;
+            /* ซ่อน Transition ตอนขยับเมาส์ให้สมูท แต่เปิดตอนเมาส์ออกให้เด้งกลับ */
+            transition: transform 0.1s ease, box-shadow 0.5s ease;
+            transform-style: preserve-3d;
+        }
+
+        .eng-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            letter-spacing: 5px;
+            margin-bottom: 0.5rem;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--glow-color);
+            text-shadow: 0 0 15px var(--glow-color);
+            transform: translateZ(50px); /* ลอยทะลุจอออกมา */
+        }
+
+        .thai-greeting {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--glow-color);
+            transform: translateZ(30px);
+        }
+
+        .date-display {
+            font-size: 1.1rem;
+            color: #b0b0b0;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            transform: translateZ(20px);
+        }
+
+        /* --- ปุ่มกด Interactive --- */
+        .neon-btn {
+            background: transparent;
+            color: var(--glow-color);
+            border: 2px solid var(--glow-color);
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 0 10px inset var(--glow-color), 0 0 15px var(--glow-color);
+            transition: all 0.3s ease;
+            transform: translateZ(40px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-btn:hover {
+            background: var(--glow-color);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px inset var(--glow-color), 0 0 40px var(--glow-color);
+            transform: translateZ(45px) scale(1.05);
+        }
+
+        .neon-btn:active {
+            transform: translateZ(30px) scale(0.95);
+        }
+
+        /* --- กล่องแสดงคำคม --- */
+        .quote-box {
+            margin-top: 1.5rem;
+            min-height: 60px;
+            font-size: 1.1rem;
+            color: #ddd;
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            transform: translateZ(20px);
+        }
+
+        /* --- เอฟเฟกต์คลิก (Ripple) --- */
+        .click-ripple {
+            position: absolute;
+            border: 2px solid var(--glow-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: rippleAnim 0.6s linear forwards;
+            z-index: 100;
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        @keyframes rippleAnim {
+            0% { width: 0px; height: 0px; opacity: 1; }
+            100% { width: 150px; height: 150px; opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แสงออร่าพื้นหลัง -->
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+
+    <!-- กล่องเนื้อหาหลัก (รับ Event Mouse) -->
+    <div class="glass-card" id="card3d">
+        <div class="eng-title" id="engTitle">LOADING</div>
+        <div class="thai-greeting" id="thaiGreeting">กำลังประมวลผล...</div>
+        <div class="date-display" id="fullDate"></div>
+        
+        <button class="neon-btn" id="quoteBtn">รับพลังงานบวก ⚡</button>
+        <div class="quote-box" id="quoteBox"></div>
+    </div>
+
+    <script>
+        // ข้อมูลวันและสี
+        const daysConfig = [
+            { eng: "SUNDAY", thai: "สวัสดีวันอาทิตย์", color: "#ff2a2a" },
+            { eng: "MONDAY", thai: "สวัสดีวันจันทร์", color: "#ffea00" },
+            { eng: "TUESDAY", thai: "สวัสดีวันอังคาร", color: "#ff4081" },
+            { eng: "WEDNESDAY", thai: "สวัสดีวันพุธ", color: "#00e676" },
+            { eng: "THURSDAY", thai: "สวัสดีวันพฤหัสบดี", color: "#ff9100" },
+            { eng: "FRIDAY", thai: "สวัสดีวันศุกร์", color: "#00b0ff" },
+            { eng: "SATURDAY", thai: "สวัสดีวันเสาร์", color: "#d500f9" }
+        ];
+
+        // ฐานข้อมูลคำคม
+        const quotes = [
+            "เริ่มต้นวันใหม่ ด้วยใจที่แข็งแกร่ง 💪",
+            "ไม่ว่าเมื่อวานจะเจออะไร วันนี้คือโอกาสใหม่เสมอ ✨",
+            "รอยยิ้มของคุณ คือแสงสว่างของวันนี้ 😊",
+            "ความพยายามเล็กๆ ในทุกวัน จะนำไปสู่ความสำเร็จที่ยิ่งใหญ่ 🚀",
+            "จงเป็นเวอร์ชันที่ดีที่สุดของตัวเองในวันนี้ 🌟",
+            "พักผ่อนบ้างนะ ระบบต้องการการรีชาร์จ 🔋",
+            "อุปสรรคคือสิ่งที่ทำให้เราเติบโตล้ำหน้าไปอีกขั้น 🧠"
+        ];
+
+        // ตั้งค่าเริ่มต้นของวัน
+        const now = new Date();
+        const currentDay = daysConfig[now.getDay()];
+
+        document.documentElement.style.setProperty('--glow-color', currentDay.color);
+        document.getElementById("engTitle").innerText = currentDay.eng;
+        document.getElementById("thaiGreeting").innerText = currentDay.thai;
+
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById("fullDate").innerText = now.toLocaleDateString('th-TH', options);
+
+        // --- Interaction 1: 3D Tilt Effect ---
+        const card = document.getElementById("card3d");
+        
+        document.addEventListener("mousemove", (e) => {
+            // คำนวณตำแหน่งเมาส์ ให้อยู่ตรงกลางหน้าจอเป็นจุด 0,0
+            let xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            let yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            
+            card.style.transition = 'none'; // ปิดเฟดเพื่อให้ตามเมาส์ทัน
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // เมื่อเอาเมาส์ออกนอกจอ ให้การ์ดเด้งกลับไปตรงๆ
+        document.addEventListener("mouseleave", () => {
+            card.style.transition = 'transform 0.5s ease';
+            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+
+        // --- Interaction 2: สุ่มคำคม ---
+        const quoteBtn = document.getElementById("quoteBtn");
+        const quoteBox = document.getElementById("quoteBox");
+
+        quoteBtn.addEventListener("click", (e) => {
+            e.stopPropagation(); // ป้องกันไม่ให้ไปทริกเกอร์คลื่นแสงทับปุ่ม (หรือจะปล่อยไว้ก็ได้)
+            
+            // สุ่มคำคม
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            
+            // เอฟเฟกต์เฟดข้อความ
+            quoteBox.style.opacity = 0;
+            setTimeout(() => {
+                quoteBox.innerText = `"${randomQuote}"`;
+                quoteBox.style.opacity = 1;
+            }, 300);
+        });
+
+        // --- Interaction 3: Neon Ripple Effect เมื่อคลิก ---
+        document.addEventListener("click", (e) => {
+            // สร้าง Element คลื่นแสง
+            const ripple = document.createElement("div");
+            ripple.classList.add("click-ripple");
+            
+            // กำหนดตำแหน่งให้อยู่ตรงจุดที่คลิกเมาส์
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            
+            document.body.appendChild(ripple);
+
+            // ลบทิ้งเมื่อเล่นอนิเมชันจบ (0.6 วินาที)
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    </script>
+</body>
+</html>
